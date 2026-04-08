@@ -1,0 +1,25 @@
+# This file is maintained automatically by "terraform init".
+# Manual edits may be lost in future updates.
+
+provider "registry.terraform.io/gomorpheus/morpheus" {
+  version     = "0.12.0"
+  constraints = "0.12.0"
+  hashes = [
+    "h1:7qs1S7fZh+mCLG0fwvxPNuW7R7TLm0wVzRJR6utTsJk=",
+    "zh:00ee562f0a741a07dc87390a50f9193a2be86a98dd74e3864e080d85683cdb55",
+    "zh:202d3a48b5556b69491b411c21b58a6bd666009b1d9308467c89a85909945811",
+    "zh:3590383a33cfe2ed10de0ddf1163a409eed631390dbc490a9073f5cef92dea62",
+    "zh:57e9ebc2170af041f9338c22a91f92006de01f77a2a50a3076ec0ed03964ca5b",
+    "zh:57eb009567b301e57a0e7fbf0ee19ebc2a52e84cdbe5792d5eb0f3e15e71b5ed",
+    "zh:5945480c134d823b17c44890616849a97111d4d3bbed1c5213b12c552b018199",
+    "zh:678248141dfbbe296a330b637d2c72b2d2f9a787c9d0f15010ae8de83a7c22d1",
+    "zh:8b5d55085bee4c6456101f2ceb51f1868c55179187ef55590141b1d121745eb9",
+    "zh:9b6bdf01189ae9deed81f4224e3994cfb31db76d3efb64c557a35deff4c537ef",
+    "zh:a11d3228e7bce0d05173b0b5deaf7b7e58e3c79c150dd9f5a11999b9a05c3e01",
+    "zh:a3297adeff958dcb31caa3764e039a2c20b89abd2a8b06a3480760520b2ef4e5",
+    "zh:b466e9f965728add518b0a5cca56ad3083147935f8633c09a4c8d09f83218e8d",
+    "zh:ba233fc60624c691acd7f9ad53cfa37c7220e266ac0c5eb8332774a40d2c5333",
+    "zh:c13af44cd9ca96a37507cd88cad01599f2bebcc9744304e63b1206686b95c723",
+    "zh:cbaea36feea081b3d108536ca673656beb28d785c45e1f47a61611022826350a",
+  ]
+}

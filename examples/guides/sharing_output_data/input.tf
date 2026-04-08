@@ -13,6 +13,22 @@ provider "morpheus" {
   password = var.morpheus_password
 }
 
+variable "morpheus_url" {
+  type        = string
+  description = "A URL base da instância Morpheus"
+}
+
+variable "morpheus_username" {
+  type        = string
+  description = "O nome de usuário para autenticação no Morpheus"
+}
+
+variable "morpheus_password" {
+  type        = string
+  description = "A senha para autenticação no Morpheus"
+  sensitive   = true
+}
+
 data "morpheus_cypher_secret" "shared_test" {
   key = "exampleworkspace/foo_hash"
 }

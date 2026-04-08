@@ -7,8 +7,18 @@ The Morpheus provider is officially deprecated and will reach End-of-Life (EOL) 
 To provide a more robust and feature-rich experience, we are transitioning all development from this community supported provider to the new officially supported HPE provider.
 
 - **Maintenance Policy**: We will continue to review new Issues and Pull Requests for the legacy Morpheus provider during this transition. However, please note that all new features and significant improvements will be implemented exclusively in HPE. Changes will not be backported.
-- **Feature Parity**: As of V1.0.0 the [HPE](https://registry.terraform.io/providers/HPE/hpe/latest) provider achieved full feature parity with the Morpheus provider, ensuring a smooth transition for your infrastructure.
-- **Migration Path**: We strongly encourage all users to begin migrating. Please refer to our [Migration Guide](https://registry.terraform.io/providers/HPE/hpe/latest/docs) for step-by-step instructions.
+---
+
+# Índice de Soluções (DevOps)
+
+| Solução | Descrição | Documentação |
+|---|---|---|
+| **Provedor HPE (Moderno)** | Guia de integração utilizando o novo provedor oficial da HPE. | [README-HPE-INTEGRATION.md](README-HPE-INTEGRATION.md) |
+| **Guia de Implantação** | Passo a passo de execução via console UI do Morpheus. | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| **Provedor Legado** | Documentação do provedor Legado (Deprecated). | [Docs Internas](docs/guides/getting_started.md) |
+| **Guia Técnico HPE** | Detalhamento de autenticação e blocos dinâmicos. | [docs/HPE_INTEGRATION_GUIDE.md](docs/HPE_INTEGRATION_GUIDE.md) |
+
+---
 
 
 

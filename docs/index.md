@@ -7,22 +7,17 @@ description: |-
 
 # Morpheus Provider
 
+The Morpheus provider has been replaced by the official **HPE Consumer** provider (`HPE/hpe`). This documentation site includes references for both the legacy resources and the new modern implementation.
+
+### 🚀 Modern Implementation (Recommended)
+For the new officially supported patterns, please refer to:
+- [HPE Integration Guide](./HPE_INTEGRATION_GUIDE.md) — Authentication and modern HCL patterns.
+- [Morpheus Deployment Guide](./DEPLOYMENT.md) — How to execute via Morpheus UI (Self-Service).
+
+---
+
 !> **Deprecation Notice:**<br>
-The Morpheus provider is officially deprecated and will reach End-of-Life (EOL) **August 1st 2026**.<br><br>
-To provide a more robust and feature-rich experience, we are transitioning all development from this community
-supported provider to the new officially supported HPE provider.<br><br>
-&nbsp;&nbsp;&nbsp;&nbsp;- **Maintenance Policy**: We will continue to review new Issues and Pull Requests for the<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; legacy Morpheus provider during this transition. However, please note that all new<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; features and significant improvements will be implemented exclusively in HPE. Changes<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; will not be backported.<br>
-&nbsp;&nbsp;&nbsp;&nbsp;- **Feature Parity**: As of V1.0.0 the [HPE](https://registry.terraform.io/providers/HPE/hpe/latest) provider achieved full feature parity with the<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Morpheus provider, ensuring a smooth transition for your infrastructure.<br>
-&nbsp;&nbsp;&nbsp;&nbsp;- **Migration Path**: We strongly encourage all users to begin migrating. Please refer to<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; our [Migration Guide](https://registry.terraform.io/providers/HPE/hpe/latest/docs) for step-by-step instructions.
-
-The Morpheus provider is used to interact with the resources supported by [Morpheus Cloud Management Platform (CMP)](https://morpheusdata.com/). The provider needs to be configured with the proper credentials before it can be used.
-
-Use the navigation to the left to read about the available resources.
+The legacy `gomorpheus/morpheus` provider is officially deprecated and will reach End-of-Life (EOL) **August 1st 2026**.
 
 !> Previous versions of this provider had Morpheus SSL cert checking disabled with no
 option to enable it. We've added the option to enable SSL cert checking by
@@ -38,22 +33,24 @@ The Morpheus provider supports a number of different methods for authenticating 
 * [Static credentials](guides/auth.md#static-credentials)
 * [Environment variables](guides/auth.md#environment-variables)
 
-## Example Usage
+## Example Usage (HPE Provider)
 
 ```terraform
 terraform {
   required_providers {
-    morpheus = {
-      source  = "gomorpheus/morpheus"
-      version = "0.12.0"
+    hpe = {
+      source  = "HPE/hpe"
+      version = ">= 1.2.0"
     }
   }
 }
 
-provider "morpheus" {
-  url      = var.morpheus_url
-  username = var.morpheus_username
-  password = var.morpheus_password
+provider "hpe" {
+  morpheus {
+    url      = var.morpheus_url
+    username = var.morpheus_username
+    password = var.morpheus_password
+  }
 }
 ```
 

@@ -1,26 +1,42 @@
-resource "morpheus_vsphere_instance" "name" {
-  description   = "Terraform instance example"
-  cloud_id      = data.morpheus_cloud.vsphere.id
-  group_id      = data.morpheus_group.all.id
-  type          = "centos"
-  layout        = "centos"
-  plan          = "1 CPU, 4GB Memory"
-  environment   = "dev"
-  resource_pool = "democluster"
-  labels        = ["demo","terraform"]
+terraform {
+  required_providers {
+    hpe = {
+      source  = "HPE/hpe"
+      version = ">= 1.2.0"
+    }
+  }
+}
 
-  interfaces  {
-    network   = "VM Network"
+provider "hpe" {
+  morpheus {
+    url          = var.morpheus_url
+    access_token = var.morpheus_token
+  }
+}
+
+resource "hpe_morpheus_vsphere_instance" "demo_vm" {
+  name          = "TF-HPE-Demo"
+  description   = "Terraform instance example using HPE Provider"
+  cloud_id      = data.hpe_morpheus_cloud.vsphere.id
+  group_id      = data.hpe_morpheus_group.all.id
+  instance_type_code = "centos"
+  layout_code        = "centos-7.5-vmdk"
+  plan_id            = data.hpe_morpheus_plan.small.id
+  environment_code   = "dev"
+  
+  # Interfaces agora seguem o padrão do provedor HPE
+  interfaces {
+    network_id = data.hpe_morpheus_network.primary.id
   }
 
   tags = {
-    name  = "tfdemo"
+    owner = "sre-team"
+    project = "loonar"
   }
 
   evar {
-    name   = "application"
-    value  = "demo"
+    name   = "APP_ENV"
+    value  = "production"
     export = true
-    masked = true
   }
 }
