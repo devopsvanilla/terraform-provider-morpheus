@@ -1,5 +1,6 @@
-# Terraform Provider for Morpheus
+# Terraform Provider for HPE Morpheus Enterprise
 
+> ✅ **Confirmed**: This workspace contains the Terraform provider for **HPE Morpheus Enterprise** — HPE's Cloud Management Platform (CMP), formerly Morpheus Data.
 
 # Deprecation Notice:
 The Morpheus provider is officially deprecated and will reach End-of-Life (EOL) **August 1st 2026**.
