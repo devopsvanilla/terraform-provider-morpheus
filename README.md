@@ -1,5 +1,15 @@
 # Terraform Provider for Morpheus
 
+> **Sobre este repositório / About this repository**
+>
+> Este repositório é utilizado para exemplificar o uso do provedor Terraform para o **HPE Morpheus Data Enterprise**.
+> Ele contém exemplos práticos de configuração de infraestrutura como código (IaC) utilizando tanto o provedor legado
+> (`gomorpheus/morpheus`) quanto o novo provedor oficial da HPE (`HPE/hpe`).
+>
+> *This repository contains practical examples for using the Terraform provider with HPE Morpheus Data Enterprise,
+> covering both the legacy community provider and the modern officially-supported HPE provider.*
+
+---
 
 # Deprecation Notice:
 The Morpheus provider is officially deprecated and will reach End-of-Life (EOL) **August 1st 2026**.
@@ -17,6 +27,230 @@ To provide a more robust and feature-rich experience, we are transitioning all d
 | **Guia de Implantação** | Passo a passo de execução via console UI do Morpheus. | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | **Provedor Legado** | Documentação do provedor Legado (Deprecated). | [Docs Internas](docs/guides/getting_started.md) |
 | **Guia Técnico HPE** | Detalhamento de autenticação e blocos dinâmicos. | [docs/HPE_INTEGRATION_GUIDE.md](docs/HPE_INTEGRATION_GUIDE.md) |
+
+---
+
+## Estrutura do Repositório e Exemplos / Repository Structure and Examples
+
+```
+terraform-provider-morpheus/
+├── examples/
+│   ├── guides/
+│   │   ├── providers.tf                   # Configuração do provedor HPE com variáveis
+│   │   ├── variables.tf                   # Variáveis de autenticação (url, username, password)
+│   │   ├── azure_nginx_vm.tf              # Exemplo completo: VM Azure com Nginx via HPE Provider
+│   │   ├── morpheus_self_service.tf       # Catálogo self-service: OptionLists, OptionTypes, Layouts, Instance Types e Catalog Items
+│   │   ├── getting_started/
+│   │   │   ├── provider.tf                # Configuração mínima do provedor legado (gomorpheus/morpheus)
+│   │   │   └── environment.tf             # Primeiro recurso: criação de um Morpheus Environment
+│   │   ├── instance_creation/
+│   │   │   └── main.tf                    # Criação de instância vSphere usando provedor HPE
+│   │   └── sharing_output_data/
+│   │       ├── setup.tf                   # Provedor legado + leitura de segredos via Cypher
+│   │       ├── output.tf                  # Criação de arquivos e escrita de hashes no Cypher
+│   │       └── input.tf                   # Usuários, papéis e políticas de acesso ao Cypher
+├── docs/
+│   ├── index.md                           # Documentação do provedor (legacy + HPE)
+│   ├── DEPLOYMENT.md                      # Guia de implantação via console Morpheus UI
+│   ├── HPE_INTEGRATION_GUIDE.md           # Guia técnico: autenticação e migração de estado
+│   ├── guides/
+│   │   ├── getting_started.md             # Guia de início rápido (provedor legado)
+│   │   ├── auth.md                        # Métodos de autenticação suportados
+│   │   └── sharing_output_data.md         # Guia de compartilhamento de saídas via Cypher
+│   ├── resources/                         # Documentação de cada recurso suportado
+│   └── data-sources/                      # Documentação de cada data source suportado
+├── morpheus/                              # Código-fonte Go do provedor legado
+├── README-HPE-INTEGRATION.md             # Guia de integração com o provedor HPE (moderno)
+└── provider.tf                            # Exemplo de configuração do provedor legado
+```
+
+---
+
+## Exemplos de Utilização / Usage Examples
+
+### 1. Início Rápido — Provedor Legado (`gomorpheus/morpheus`)
+**Localização:** [`examples/guides/getting_started/`](examples/guides/getting_started/)
+
+Demonstra a configuração mínima para começar a usar o provedor legado e criar o primeiro recurso (um ambiente Morpheus).
+
+```hcl
+# examples/guides/getting_started/provider.tf
+terraform {
+  required_providers {
+    morpheus = {
+      source  = "gomorpheus/morpheus"
+      version = "0.12.0"
+    }
+  }
+}
+
+provider "morpheus" {
+  url      = "https://your-morpheus-instance.example.com"
+  username = "your_username"
+  password = "your_password"
+}
+```
+
+```hcl
+# examples/guides/getting_started/environment.tf
+resource "morpheus_environment" "tfdemo" {
+  active      = true
+  code        = "tfdemo"
+  description = "Terraform provider demo environment"
+  name        = "TFDemo"
+}
+```
+
+---
+
+### 2. Provedor HPE Moderno — Configuração Básica
+**Localização:** [`examples/guides/providers.tf`](examples/guides/providers.tf) + [`examples/guides/variables.tf`](examples/guides/variables.tf)
+
+Configuração do provedor HPE com variáveis de ambiente para autenticação segura.
+
+```hcl
+# examples/guides/providers.tf
+# Note: 'HPE/hpe' is the official Terraform Registry source for the HPE provider,
+# which includes full Morpheus Data Enterprise support (replaces gomorpheus/morpheus).
+terraform {
+  required_providers {
+    hpe = {
+      source  = "HPE/hpe"  # Official HPE provider: registry.terraform.io/providers/HPE/hpe
+      version = ">= 1.2.0"
+    }
+  }
+}
+
+provider "hpe" {
+  morpheus {
+    url      = var.morpheus_url
+    username = var.morpheus_username
+    password = var.morpheus_password
+    insecure = true
+  }
+}
+```
+
+---
+
+### 3. VM Azure com Nginx — Provisionamento Automatizado
+**Localização:** [`examples/guides/azure_nginx_vm.tf`](examples/guides/azure_nginx_vm.tf)
+
+Exemplo completo de provisionamento de uma VM Linux no Azure com Nginx, utilizando o provedor HPE. Inclui:
+- **Data Sources dinâmicos**: descoberta automática de nuvem, grupo, plano e resource pool
+- **Task Shell Script**: instalação automática do Nginx pós-provisionamento
+- **Provisioning Workflow**: encadeamento de tarefas em fases de provisionamento
+- **Instância Azure**: criação da VM com interfaces de rede, tags e contexto de ambiente
+
+```hcl
+# Descoberta dinâmica da nuvem Azure
+data "hpe_morpheus_cloud" "azure_poc" {
+  name = "PoC_K8S"
+}
+
+# Task para instalar Nginx
+resource "hpe_morpheus_task_shell_script" "install_nginx" {
+  name           = "instalar-nginx-azure"
+  source_type    = "local"
+  script_content = "#!/bin/bash\nsudo apt-get update && sudo apt-get install -y nginx"
+  execute_target = "remote"
+  sudo           = true
+}
+
+# Criação da instância (controlada por variável)
+resource "hpe_morpheus_instance" "nginx_vm_azure" {
+  count    = var.create_azure_instance ? 1 : 0
+  name     = var.azure_vm_name
+  cloud_id = local.effective_azure_cloud_id
+  # ...
+}
+```
+
+---
+
+### 4. Catálogo Self-Service — Portal de Provisionamento
+**Localização:** [`examples/guides/morpheus_self_service.tf`](examples/guides/morpheus_self_service.tf)
+
+Configura um item de catálogo completo para self-service no Morpheus, incluindo:
+- **Spec Template Terraform**: referência ao código Git para o Blueprint
+- **Option Lists dinâmicas**: listas de nuvens, service plans, ambientes, redes e resource pools via API do Morpheus
+- **Option Types**: campos de formulário para seleção na UI (dropdowns, texto livre)
+- **Instance Layout**: layout técnico da instância associado a spec templates e option types
+- **Instance Type**: tipo base do item de catálogo
+- **Catalog Item**: publicação no catálogo para provisionamento por usuários finais
+
+---
+
+### 5. Criação de Instância vSphere — Provedor HPE
+**Localização:** [`examples/guides/instance_creation/main.tf`](examples/guides/instance_creation/main.tf)
+
+Demonstra a criação de uma instância VMware vSphere usando o provedor HPE com interfaces de rede, tags e variáveis de ambiente (evars).
+
+```hcl
+resource "hpe_morpheus_vsphere_instance" "demo_vm" {
+  name               = "TF-HPE-Demo"
+  cloud_id           = data.hpe_morpheus_cloud.vsphere.id
+  group_id           = data.hpe_morpheus_group.all.id
+  instance_type_code = "centos"
+  layout_code        = "centos-7.5-vmdk"
+
+  interfaces {
+    network_id = data.hpe_morpheus_network.primary.id
+  }
+
+  tags = {
+    owner   = "sre-team"
+    project = "loonar"
+  }
+
+  evar {
+    name   = "APP_ENV"
+    value  = "production"
+    export = true
+  }
+}
+```
+
+---
+
+### 6. Compartilhamento de Dados via Cypher — Provedor Legado
+**Localização:** [`examples/guides/sharing_output_data/`](examples/guides/sharing_output_data/)
+
+Demonstra como compartilhar dados entre workspaces Terraform usando o Cypher (cofre de segredos do Morpheus):
+- **`output.tf`**: cria arquivos e armazena seus hashes MD5 como segredos no Cypher
+- **`input.tf`**: lê segredos do Cypher e os usa como saídas do Terraform
+- **`setup.tf`**: configura usuários, papéis e políticas de acesso ao Cypher
+
+```hcl
+# Escrevendo para o Cypher (output.tf)
+resource "morpheus_cypher_secret" "foo_hash_cypher_secret" {
+  key   = "exampleworkspace/foo_hash"
+  value = local_file.foo.content_md5
+}
+
+# Lendo do Cypher (input.tf)
+data "morpheus_cypher_secret" "shared_test" {
+  key = "exampleworkspace/foo_hash"
+}
+
+output "test" {
+  value = data.morpheus_cypher_secret.shared_test.value
+}
+```
+
+---
+
+## Fluxo de Trabalho Recomendado / Recommended Workflow
+
+```
+1. Clone o repositório
+2. Configure as variáveis em terraform.tfvars ou via variáveis de ambiente
+3. Execute terraform init
+4. Execute terraform plan para revisar as mudanças
+5. Execute terraform apply para aplicar
+```
+
+Para implantação via console Morpheus (self-service), consulte o [Guia de Implantação](docs/DEPLOYMENT.md).
 
 ---
 
